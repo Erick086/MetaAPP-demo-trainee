@@ -1,0 +1,184 @@
+# ============================================================
+# .gitignore — Meta App
+#
+# Regra da casa: nada que identifique pessoa, cliente ou servidor
+# entra no repositório. Na dúvida, não commite.
+# Para versionar um arquivo que caia numa destas regras de propósito,
+# use `git add -f <arquivo>` e explique o motivo na mensagem do commit.
+# ============================================================
+
+# ------------------------------------------------------------
+# 1. Segredos e credenciais
+# ------------------------------------------------------------
+# Variáveis de ambiente (contêm senha do banco, SECRET_KEY e SMTP)
+.env
+.env.*
+.envrc
+# Templates sem segredo: o "!" precisa ser explicito por arquivo, senao o
+# padrao .env.* acima os engole.
+!.env.example
+!.env.production.example
+!.env.local.example
+
+# Chaves, certificados e material criptográfico
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*.ppk
+.htpasswd
+
+# Arquivos de credencial de serviços (Google, AWS, Azure, Pipefy, n8n...)
+credentials.json
+client_secret*.json
+service-account*.json
+serviceAccountKey*.json
+.aws/
+.azure/
+gha-creds-*.json
+
+# ------------------------------------------------------------
+# 2. Dados do banco e exportações
+# ------------------------------------------------------------
+# O MySQL é compartilhado com o sistema da empresa: um dump carrega
+# CPF/CNPJ de clientes, contratos e dados de membros. Nunca no Git.
+*.sql
+*.dump
+*.sql.gz
+*.mysql
+*.sqlite
+*.sqlite3
+*.db
+dumps/
+backups/
+backup/
+exports/
+dados/
+
+# Planilhas e extrações soltas na raiz (relatórios, listas de membros).
+# Se precisar versionar uma planilha modelo, use git add -f.
+/*.xlsx
+/*.xls
+/*.csv
+
+# ------------------------------------------------------------
+# 3. Python (backend)
+# ------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Ambientes virtuais
+venv/
+env/
+.venv/
+ENV/
+.python-version
+
+# Cache de ferramentas
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Distribuição
+dist/
+build/
+*.egg-info/
+*.egg
+
+# ------------------------------------------------------------
+# 4. Node e Next.js (frontend)
+# ------------------------------------------------------------
+node_modules/
+.next/
+out/
+.turbo/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Node — o único lockfile válido é frontend/meta-app/package-lock.json.
+# Um npm install rodado na pasta errada cria stubs vazios na raiz e em
+# frontend/, e lockfile vazio faz o Next inferir o workspace root errado.
+/package-lock.json
+/package.json
+/frontend/package-lock.json
+/frontend/package.json
+
+# ------------------------------------------------------------
+# 5. Mídia pesada
+# ------------------------------------------------------------
+# O vídeo da TV Meta vive num volume da VPS, não no repositório
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv
+public/videos/
+
+# ------------------------------------------------------------
+# 6. Runtime e logs
+# ------------------------------------------------------------
+uploads/
+*.log
+logs/
+*.pid
+
+# ------------------------------------------------------------
+# 7. Ferramentas e editores
+# ------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+# Configuração local de ferramentas (launch.json guarda caminho absoluto
+# da máquina de quem criou — não serve para mais ninguém)
+.claude/
+.cursor/
+.aider*
+
+# ------------------------------------------------------------
+# 8. Sistema operacional
+# ------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+
+# ------------------------------------------------------------
+# 9. Temporários, backups e resíduos de merge
+# ------------------------------------------------------------
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.old
+~$*
+_to_delete/

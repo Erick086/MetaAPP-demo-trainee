@@ -1,0 +1,65 @@
+# MetaAPP — versão de demonstração com banco mockado.
+#
+#   docker compose up --build
+#
+# Sobe MySQL + API + frontend. Na primeira subida a API cria as tabelas e
+# preenche o banco com dados fictícios (backend/scripts/seed_mock.py).
+# Frontend: http://localhost:3000   API: http://localhost:8000/api/v1
+#
+# Tudo aqui é para rodar NA SUA MÁQUINA. Senhas e chave abaixo são públicas;
+# não use este arquivo para colocar nada no ar.
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: metaapp
+      MYSQL_USER: metaapp
+      MYSQL_PASSWORD: metaapp-demo
+      MYSQL_ROOT_PASSWORD: root-demo
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot-demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DEBUG: "false"
+      SECRET_KEY: demo-local-somente-nao-use-em-producao-0000
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: metaapp
+      DB_PASSWORD: metaapp-demo
+      DB_NAME: metaapp
+      ALLOWED_ORIGINS: '["http://localhost:3000"]'
+      FRONTEND_URL: http://localhost:3000
+      UPLOAD_DIR: /data/uploads
+    # seed_mock é idempotente: só popula se o banco estiver vazio.
+    command: sh -c "python -m scripts.seed_mock && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads:/data/uploads
+
+  web:
+    build:
+      context: ./frontend/meta-app
+      args:
+        # O navegador chama a API direto, por isso localhost e não "api".
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  db-data:
+  uploads:
