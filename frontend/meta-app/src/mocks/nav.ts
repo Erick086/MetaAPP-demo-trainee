@@ -8,6 +8,7 @@ import {
   ShoppingBag,
   Wallet,
   Users,
+  MessagesSquare,
 } from "lucide-react";
 import type { NavItem } from "@/types/nav";
 
@@ -21,4 +22,5 @@ export const primaryNav: NavItem[] = [
   { label: "Serviços & Portfólio", href: "/portfolio", icon: ShoppingBag },
   { label: "Comercial", href: "/commercial", icon: Building2 },
   { label: "Contratos & Financeiro", href: "/financial", icon: Wallet },
+  { label: "Meta Post", href:"/meta-post", icon: MessagesSquare },
 ];
