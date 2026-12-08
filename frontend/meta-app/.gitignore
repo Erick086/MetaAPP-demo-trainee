@@ -46,3 +46,6 @@ next-env.d.ts
 *.mov
 *.webm
 public/videos/
+
+#arquivos de teste
+src/app/meta-post/preview-dev/
