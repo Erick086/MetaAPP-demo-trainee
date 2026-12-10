@@ -38,7 +38,7 @@ const ContentSecurityPolicy = `
   script-src 'self' 'unsafe-inline' 'unsafe-eval';
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   font-src 'self' https://fonts.gstatic.com;
-  img-src 'self' data: https:;
+  img-src 'self' data: blob: https:;
   media-src 'self' ${apiOrigin};
   connect-src 'self' ${apiOrigin} ws://localhost:* wss://localhost:*;
   frame-src 'none';
