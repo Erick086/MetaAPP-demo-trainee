@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import type { Post } from "@/types/post";
@@ -23,20 +27,58 @@ function formatarData(iso: string): string {
 
 type PostCardProps = {
   post: Post;
+
+  currentUserId: string;
+  onDelete: (postId: string) => Promise<void>;
 };
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({ post, currentUserId, onDelete }: PostCardProps) {
+  const [excluindo, setExcluindo] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const meu = post.user_id === currentUserId;
+
+  async function handleDelete() {
+    if (!window.confirm("Excluir esta publicação?")) return;
+
+    setErro(null);
+    setExcluindo(true);
+    try {
+      await onDelete(post.id);
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : "Não foi possível excluir.");
+      setExcluindo(false);
+    }
+  }
+
   return (
     <Card>
       <div className="flex items-center gap-3">
         <Avatar initials={iniciais(post.author_name)} />
-        <div>
+        <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-slate-900">{post.author_name}</p>
           <time dateTime={post.created_at} className="text-xs text-slate-400">
             {formatarData(post.created_at)}
           </time>
         </div>
+        {meu && (
+          <button
+            type="button"
+            onClick={handleDelete}
+            disabled={excluindo}
+            aria-label="Excluir publicação"
+            className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        )}
       </div>
+
+      {erro && (
+        <p role="alert" className="mt-3 text-sm text-red-600">
+          {erro}
+        </p>
+      )}
 
       <p className="mt-4 whitespace-pre-wrap break-words text-sm text-slate-700">
         {post.content}

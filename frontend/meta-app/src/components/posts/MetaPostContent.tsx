@@ -21,10 +21,14 @@ export function MetaPostContent() {
     setPosts((atuais) => [novo, ...atuais]);
   }
 
+  async function excluir(postId: string) {
+    setPosts((atuais) => atuais.filter((post) => post.id !== postId));
+  }
+
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6">
       <PostForm onSubmit={publicar} />
-      <PostFeed posts={posts} />
+      <PostFeed posts={posts} currentUserId={usuarioAtual.id} onDelete={excluir} />
     </div>
   );
 }
