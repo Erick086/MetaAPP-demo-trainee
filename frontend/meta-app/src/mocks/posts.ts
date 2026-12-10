@@ -67,5 +67,8 @@ export const postsMock: Post[] = [
     }
 ];
 
-/** Quem está "logado" enquanto o app usa dados fictícios. */
-export const usuarioAtual = { id: "3", name: "Lucas Cavalcanti" };
+/**
+ * Quem está "logado" enquanto o app usa dados fictícios.
+ * Para testar como administrador, troque o role para "admin".
+ */
+export const usuarioAtual = { id: "3", name: "Lucas Cavalcanti", role: "member" };

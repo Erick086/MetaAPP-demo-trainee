@@ -4,8 +4,11 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
+import { CommentSection } from "@/components/posts/CommentSection";
+import type { Comment } from "@/types/comment";
 import type { Post } from "@/types/post";
 
+/** "Lucas Cavalcanti" vira "LC". Nome de uma palavra só: "Lucas" vira "LU". */
 function iniciais(nome: string): string {
   const partes = nome.trim().split(" ").filter((parte) => parte !== "");
 
@@ -27,12 +30,23 @@ function formatarData(iso: string): string {
 
 type PostCardProps = {
   post: Post;
-
   currentUserId: string;
+  isAdmin: boolean;
   onDelete: (postId: string) => Promise<void>;
+  comments: Comment[];
+  onAddComment: (postId: string, content: string) => Promise<void>;
+  onDeleteComment: (commentId: string) => Promise<void>;
 };
 
-export function PostCard({ post, currentUserId, onDelete }: PostCardProps) {
+export function PostCard({
+  post,
+  currentUserId,
+  isAdmin,
+  onDelete,
+  comments,
+  onAddComment,
+  onDeleteComment,
+}: PostCardProps) {
   const [excluindo, setExcluindo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -93,6 +107,16 @@ export function PostCard({ post, currentUserId, onDelete }: PostCardProps) {
           className="mt-4 max-h-96 w-full rounded-xl object-cover"
         />
       )}
+
+      <div className="mt-4 border-t border-slate-100 pt-4">
+        <CommentSection
+          comments={comments}
+          currentUserId={currentUserId}
+          isAdmin={isAdmin}
+          onAdd={(content) => onAddComment(post.id, content)}
+          onDelete={onDeleteComment}
+        />
+      </div>
     </Card>
   );
 }
