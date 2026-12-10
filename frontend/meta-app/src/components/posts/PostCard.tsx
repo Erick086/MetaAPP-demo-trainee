@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useId, useState } from "react";
+import { MessageCircle, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { CommentSection } from "@/components/posts/CommentSection";
 import type { Comment } from "@/types/comment";
+import { cn } from "@/lib/cn";
 import type { Post } from "@/types/post";
 
-/** "Lucas Cavalcanti" vira "LC". Nome de uma palavra só: "Lucas" vira "LU". */
 function iniciais(nome: string): string {
   const partes = nome.trim().split(" ").filter((parte) => parte !== "");
 
@@ -26,6 +26,12 @@ function formatarData(iso: string): string {
     timeStyle: "short",
     timeZone: "America/Sao_Paulo",
   });
+}
+
+function textoComentarios(total: number): string {
+  if (total === 0) return "Comentar";
+  if (total === 1) return "1 comentário";
+  return `${total} comentários`;
 }
 
 type PostCardProps = {
@@ -49,6 +55,9 @@ export function PostCard({
 }: PostCardProps) {
   const [excluindo, setExcluindo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  // Os comentários começam fechados e abrem no botão.
+  const [comentariosAbertos, setComentariosAbertos] = useState(false);
+  const comentariosId = useId();
 
   const meu = post.user_id === currentUserId;
 
@@ -108,14 +117,30 @@ export function PostCard({
         />
       )}
 
-      <div className="mt-4 border-t border-slate-100 pt-4">
-        <CommentSection
-          comments={comments}
-          currentUserId={currentUserId}
-          isAdmin={isAdmin}
-          onAdd={(content) => onAddComment(post.id, content)}
-          onDelete={onDeleteComment}
-        />
+      <div className="mt-4 border-t border-slate-100 pt-3">
+        <button
+          type="button"
+          onClick={() => setComentariosAbertos((aberto) => !aberto)}
+          aria-expanded={comentariosAbertos}
+          aria-controls={comentariosId}
+          className={cn(
+            "inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors hover:bg-slate-50",
+            comentariosAbertos ? "text-blue-600" : "text-slate-500",
+          )}
+        >
+          <MessageCircle className="h-4 w-4" />
+          {textoComentarios(comments.length)}
+        </button>
+
+        <div id={comentariosId} hidden={!comentariosAbertos} className="mt-3">
+          <CommentSection
+            comments={comments}
+            currentUserId={currentUserId}
+            isAdmin={isAdmin}
+            onAdd={(content) => onAddComment(post.id, content)}
+            onDelete={onDeleteComment}
+          />
+        </div>
       </div>
     </Card>
   );
