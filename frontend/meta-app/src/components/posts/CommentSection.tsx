@@ -1,0 +1,153 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import type { Comment } from "@/types/comment";
+
+type CommentSectionProps = {
+  comments: Comment[];
+  /** Id do usuário logado: só os comentários dele mostram o botão de excluir. */
+  currentUserId: string;
+  onAdd: (content: string) => Promise<void>;
+  onDelete: (commentId: string) => Promise<void>;
+  maxLength?: number;
+};
+
+function formatarData(iso: string) {
+  return new Date(iso).toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function CommentSection({
+  comments,
+  currentUserId,
+  onAdd,
+  onDelete,
+  maxLength = 500,
+}: CommentSectionProps) {
+  const [texto, setTexto] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [excluindoId, setExcluindoId] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const vazio = texto.trim().length === 0;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (vazio || enviando) return;
+
+    setErro(null);
+    setEnviando(true);
+    try {
+      await onAdd(texto.trim());
+      setTexto("");
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : "Não foi possível comentar.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function handleDelete(commentId: string) {
+    if (!window.confirm("Excluir este comentário?")) return;
+
+    setErro(null);
+    setExcluindoId(commentId);
+    try {
+      await onDelete(commentId);
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : "Não foi possível excluir.");
+    } finally {
+      setExcluindoId(null);
+    }
+  }
+
+  return (
+    <section aria-label="Comentários" className="space-y-4">
+      <form onSubmit={handleSubmit} className="flex items-start gap-2">
+        <div className="flex-1">
+          <label htmlFor="comment-content" className="sr-only">
+            Escreva um comentário
+          </label>
+          <input
+            id="comment-content"
+            name="comment"
+            type="text"
+            maxLength={maxLength}
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            disabled={enviando}
+            placeholder="Escreva um comentário…"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
+          />
+        </div>
+        <Button type="submit" size="md" disabled={vazio || enviando}>
+          {enviando ? "Enviando…" : "Comentar"}
+        </Button>
+      </form>
+
+      {erro && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          <span className="shrink-0">⚠️</span>
+          <span>{erro}</span>
+        </div>
+      )}
+
+      {comments.length === 0 ? (
+        <p className="text-sm text-slate-400">
+          Ainda não há comentários. Seja o primeiro!
+        </p>
+      ) : (
+        <ul className="space-y-3">
+          {comments.map((comment) => {
+            const meu = comment.user_id === currentUserId;
+            return (
+              <li
+                key={comment.id}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {comment.author_name}
+                    </p>
+                    <time
+                      dateTime={comment.created_at}
+                      suppressHydrationWarning
+                      className="text-xs text-slate-400"
+                    >
+                      {formatarData(comment.created_at)}
+                    </time>
+                  </div>
+                  {meu && (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(comment.id)}
+                      disabled={excluindoId === comment.id}
+                      aria-label="Excluir comentário"
+                      className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">
+                  {comment.content}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
