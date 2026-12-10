@@ -14,7 +14,7 @@ export const postsMock: Post[] = [
         user_id: "3",
         author_name: "Lucas Cavalcanti",
         content: "Pausa obrigatória antes de começar a rotina de verdade. Café passado na hora, janela aberta e um pouco de silêncio antes das primeiras reuniões.",
-        media_url: "http://localhost:3000/mock/img3.jpeg",
+        media_url: "/mock/img3.jpeg",
         created_at: "2026-12-09T08:15:00Z"
     },
     {
@@ -30,7 +30,7 @@ export const postsMock: Post[] = [
         user_id: "1",
         author_name: "Camila Vasconcelos",
         content: "Nada como caminhar perto do mar no fim de tarde para colocar as ideias no lugar. O vento no rosto e essa vista compensam qualquer cansaço da semana.",
-        media_url: "http://localhost:3000/mock/img1.jpeg",
+        media_url: "/mock/img1.jpeg",
         created_at: "2026-12-07T17:45:00Z"
     },
     {
@@ -46,7 +46,7 @@ export const postsMock: Post[] = [
         user_id: "4",
         author_name: "Thiago Alencar",
         content: "Acordar antes do sol nascer tem suas recompensas. O reflexo das montanhas na água parada faz parecer que o tempo parou por alguns minutos.",
-        media_url: "http://localhost:3000/mock/img4.jpeg",
+        media_url: "/mock/img4.jpeg",
         created_at: "2026-12-08T06:50:00Z"
     },
     {
@@ -54,7 +54,7 @@ export const postsMock: Post[] = [
         user_id: "2",
         author_name: "Rafael Mendes",
         content: "A luz entrando por entre as árvores logo cedo muda completamente a energia do dia. Trilha silenciosa, ar puro e zero pressa para voltar.",
-        media_url: "http://localhost:3000/mock/img2.jpeg",
+        media_url: "/mock/img2.jpeg",
         created_at: "2026-12-05T13:05:00Z"
     },
     {
