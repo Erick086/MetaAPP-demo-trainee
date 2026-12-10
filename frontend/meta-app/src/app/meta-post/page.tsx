@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { PostCard } from "@/components/posts/PostCard";
+import { PostFeed } from "@/components/posts/PostFeed";
 import { postsMock } from "@/mocks/posts";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default function MetaPostPage() {
         title="Meta Post"
         description="Novidades, fotos e conversas entre os membros da Meta."
       />
-      <PostCard post={postsMock[0]} />
+      <PostFeed posts={postsMock} />
     </AppShell>
   );
 }
