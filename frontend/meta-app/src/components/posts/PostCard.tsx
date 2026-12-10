@@ -47,6 +47,7 @@ export function PostCard({ post }: PostCardProps) {
         <img
           src={post.media_url}
           alt={`Foto publicada por ${post.author_name}`}
+          loading="lazy"
           className="mt-4 max-h-96 w-full rounded-xl object-cover"
         />
       )}
