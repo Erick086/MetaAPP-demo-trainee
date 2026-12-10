@@ -66,3 +66,6 @@ export const postsMock: Post[] = [
         created_at: "2026-12-06T19:40:00Z"
     }
 ];
+
+/** Quem está "logado" enquanto o app usa dados fictícios. */
+export const usuarioAtual = { id: "3", name: "Lucas Cavalcanti" };
