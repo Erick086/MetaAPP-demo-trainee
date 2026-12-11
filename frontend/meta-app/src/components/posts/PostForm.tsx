@@ -147,7 +147,7 @@ export function PostForm({ onSubmit, maxLength = 1000 }: PostFormProps) {
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <input
             ref={fileInputRef}
@@ -163,14 +163,14 @@ export function PostForm({ onSubmit, maxLength = 1000 }: PostFormProps) {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={enviando}
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 disabled:opacity-60"
+            className="inline-flex whitespace-nowrap items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 disabled:opacity-60"
           >
             <ImagePlus className="h-4 w-4" />
             {image ? "Trocar imagem" : "Adicionar imagem"}
           </button>
         </div>
 
-        <Button type="submit" size="md" disabled={vazio || enviando}>
+        <Button type="submit" size="md" disabled={vazio || enviando} className="ml-auto">
           {enviando ? "Publicando…" : "Publicar"}
         </Button>
       </div>

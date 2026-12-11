@@ -11,6 +11,7 @@ export type PostDraft = {
 export type Post = {
     id: string;
     user_id: string;
+    author_name: string;
     content: string;
     media_url: string | null;
     created_at: string;

@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Comment } from "@/types/comment";
 
 type CommentSectionProps = {
   comments: Comment[];
-  /** Id do usuário logado: só os comentários dele mostram o botão de excluir. */
   currentUserId: string;
+  isAdmin?: boolean;
   onAdd: (content: string) => Promise<void>;
   onDelete: (commentId: string) => Promise<void>;
   maxLength?: number;
@@ -21,16 +21,19 @@ function formatarData(iso: string) {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "America/Sao_Paulo",
   });
 }
 
 export function CommentSection({
   comments,
   currentUserId,
+  isAdmin = false,
   onAdd,
   onDelete,
   maxLength = 500,
 }: CommentSectionProps) {
+  const inputId = useId();
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [excluindoId, setExcluindoId] = useState<string | null>(null);
@@ -72,11 +75,11 @@ export function CommentSection({
     <section aria-label="Comentários" className="space-y-4">
       <form onSubmit={handleSubmit} className="flex items-start gap-2">
         <div className="flex-1">
-          <label htmlFor="comment-content" className="sr-only">
+          <label htmlFor={inputId} className="sr-only">
             Escreva um comentário
           </label>
           <input
-            id="comment-content"
+            id={inputId}
             name="comment"
             type="text"
             maxLength={maxLength}
@@ -109,7 +112,7 @@ export function CommentSection({
       ) : (
         <ul className="space-y-3">
           {comments.map((comment) => {
-            const meu = comment.user_id === currentUserId;
+            const podeExcluir = comment.user_id === currentUserId || isAdmin;
             return (
               <li
                 key={comment.id}
@@ -128,7 +131,7 @@ export function CommentSection({
                       {formatarData(comment.created_at)}
                     </time>
                   </div>
-                  {meu && (
+                  {podeExcluir && (
                     <button
                       type="button"
                       onClick={() => handleDelete(comment.id)}
