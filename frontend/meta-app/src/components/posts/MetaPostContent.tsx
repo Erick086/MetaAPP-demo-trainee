@@ -7,6 +7,7 @@ import { commentsMock } from "@/mocks/comments";
 import { postsMock, usuarioAtual } from "@/mocks/posts";
 import type { Comment } from "@/types/comment";
 import type { Post, PostDraft } from "@/types/post";
+import type { ReactionType } from "@/types/reaction";
 
 export function MetaPostContent() {
   const [posts, setPosts] = useState<Post[]>(postsMock);
@@ -47,6 +48,12 @@ export function MetaPostContent() {
     setComentarios((atuais) => atuais.filter((comment) => comment.id !== commentId));
   }
 
+  async function reagir(postld: string, reação: ReactionType | null) {
+    // mock: na integração vira a chamada à API
+    await new Promise((ok) => setTimeout(ok, 300));
+    console.log("reagiu:", postld, reação)
+  }
+
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6">
       <PostForm onSubmit={publicar} />
@@ -58,6 +65,7 @@ export function MetaPostContent() {
         onDelete={excluir}
         onAddComment={comentar}
         onDeleteComment={excluirComentario}
+        onReact={reagir}
       />
     </div>
   );

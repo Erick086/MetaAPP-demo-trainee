@@ -3,6 +3,8 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { Card } from "@/components/ui/Card";
 import type { Comment } from "@/types/comment";
 import type { Post } from "@/types/post";
+import type { ReactionType } from "@/types/reaction";
+
 
 type PostFeedProps = {
   posts: Post[];
@@ -10,8 +12,10 @@ type PostFeedProps = {
   currentUserId: string;
   isAdmin: boolean;
   onDelete: (postId: string) => Promise<void>;
+  onReact: (postld: string, reaction: ReactionType | null) => Promisse<void>;
   onAddComment: (postId: string, content: string) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
+  onReact: (postld: string, reaction: ReactionType | null) => Promisse<void>;
 };
 
 export function PostFeed({
@@ -22,6 +26,7 @@ export function PostFeed({
   onDelete,
   onAddComment,
   onDeleteComment,
+  onReact,
 }: PostFeedProps) {
   if (posts.length === 0) {
     return (
@@ -50,6 +55,7 @@ export function PostFeed({
           comments={comments.filter((comment) => comment.post_id === post.id)}
           onAddComment={onAddComment}
           onDeleteComment={onDeleteComment}
+          onReact={onReact}
         />
       ))}
     </div>

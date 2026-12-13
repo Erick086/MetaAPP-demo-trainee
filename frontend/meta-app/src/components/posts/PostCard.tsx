@@ -8,6 +8,8 @@ import { CommentSection } from "@/components/posts/CommentSection";
 import type { Comment } from "@/types/comment";
 import { cn } from "@/lib/cn";
 import type { Post } from "@/types/post";
+import ReactionBar from "@/components/posts/ReactionBar";
+import { EMPTY_COUNTS, type ReactionType } from "@/types/reaction"
 
 function iniciais(nome: string): string {
   const partes = nome.trim().split(" ").filter((parte) => parte !== "");
@@ -42,6 +44,7 @@ type PostCardProps = {
   comments: Comment[];
   onAddComment: (postId: string, content: string) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
+  onReact: (postld: string, reaction: ReactionType | null) => Promise<void>;
 };
 
 export function PostCard({
@@ -52,6 +55,7 @@ export function PostCard({
   comments,
   onAddComment,
   onDeleteComment,
+  onReact,
 }: PostCardProps) {
   const [excluindo, setExcluindo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -118,6 +122,13 @@ export function PostCard({
       )}
 
       <div className="mt-4 border-t border-slate-100 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+        <ReactionBar
+          counts={EMPTY_COUNTS}
+          myReaction={null}
+          onReact={(r) => onReact(post.id,r)}
+         />
+
         <button
           type="button"
           onClick={() => setComentariosAbertos((aberto) => !aberto)}
@@ -131,6 +142,7 @@ export function PostCard({
           <MessageCircle className="h-4 w-4" />
           {textoComentarios(comments.length)}
         </button>
+        </div>
 
         <div id={comentariosId} hidden={!comentariosAbertos} className="mt-3">
           <CommentSection
