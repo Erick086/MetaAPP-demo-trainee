@@ -12,10 +12,9 @@ type PostFeedProps = {
   currentUserId: string;
   isAdmin: boolean;
   onDelete: (postId: string) => Promise<void>;
-  onReact: (postld: string, reaction: ReactionType | null) => Promisse<void>;
+    onReact: (postId: string, reaction: ReactionType | null) => Promise<void>;
   onAddComment: (postId: string, content: string) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
-  onReact: (postld: string, reaction: ReactionType | null) => Promisse<void>;
 };
 
 export function PostFeed({
