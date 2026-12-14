@@ -3,6 +3,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { MetaPostContent } from "@/components/posts/MetaPostContent";
 
+
 export const metadata: Metadata = {
   title: "Meta Post | Meta App",
 };
