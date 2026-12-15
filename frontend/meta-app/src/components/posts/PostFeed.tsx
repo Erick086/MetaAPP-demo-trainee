@@ -13,7 +13,7 @@ type PostFeedProps = {
   isAdmin: boolean;
   onDelete: (postId: string) => Promise<void>;
   onReact: (postld: string, reaction: ReactionType | null) => Promisse<void>;
-  onAddComment: (postId: string, content: string) => Promise<void>;
+  onAddComment: (postId: string, content: string, gifId?: string | null) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
   onReact: (postld: string, reaction: ReactionType | null) => Promisse<void>;
 };

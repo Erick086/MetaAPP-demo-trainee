@@ -1,15 +1,17 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2,X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Comment } from "@/types/comment";
+import GifPicker from "@/components/posts/GifPicker";
+import GifImage from "@/components/posts/GifImage";
 
 type CommentSectionProps = {
   comments: Comment[];
   currentUserId: string;
   isAdmin?: boolean;
-  onAdd: (content: string) => Promise<void>;
+  onAdd: (content: string, gifId?: string | null) => Promise<void>;
   onDelete: (commentId: string) => Promise<void>;
   maxLength?: number;
 };
@@ -38,8 +40,9 @@ export function CommentSection({
   const [enviando, setEnviando] = useState(false);
   const [excluindoId, setExcluindoId] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [gifEscolhido, setGifEscolhido] = useState<string | null>(null);
 
-  const vazio = texto.trim().length === 0;
+  const vazio = texto.trim().length === 0 && !gifEscolhido;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,8 +51,9 @@ export function CommentSection({
     setErro(null);
     setEnviando(true);
     try {
-      await onAdd(texto.trim());
+      await onAdd(texto.trim(), gifEscolhido);
       setTexto("");
+      setGifEscolhido(null);   
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Não foi possível comentar.");
     } finally {
@@ -89,7 +93,21 @@ export function CommentSection({
             placeholder="Escreva um comentário…"
             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
           />
+          {gifEscolhido && (
+           <div className="relative mt-2 inline-block">
+            <GifImage gifId={gifEscolhido} className="max-h-40 max-w-[160px] rounded-lg" />
+            <button
+             type="button"
+             onClick={() => setGifEscolhido(null)}
+             aria-label="Remover GIF"
+             className="absolute -right-2 -top-2 rounded-full bg-slate-800 p-1 text-white"
+            >
+             <X className="h-3 w-3" />
+            </button>
+           </div>
+          )}
         </div>
+        <GifPicker onSelect={setGifEscolhido} selectedId={gifEscolhido} disabled={enviando} />
         <Button type="submit" size="md" disabled={vazio || enviando}>
           {enviando ? "Enviando…" : "Comentar"}
         </Button>
@@ -143,10 +161,16 @@ export function CommentSection({
                     </button>
                   )}
                 </div>
+                {comment.content && (
                 <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">
                   {comment.content}
                 </p>
-              </li>
+              )}
+              <GifImage 
+              gifId={comment.gif_id} 
+              className="mt-2 max-h-40 max-w-[160px] rounded-lg" 
+              />
+            </li>
             );
           })}
         </ul>
