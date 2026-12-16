@@ -112,8 +112,8 @@ export default function GifPicker({
                 onClick={() => setCategoria(nomeCategoria)}
                 className={`flex-1 rounded-lg px-2 py-1 text-xs font-medium ${
                   categoria === nomeCategoria
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-600"
+                    ? "brand-gradient text-white hover:brightness-105 active:brightness-95"
+                    : "bg-brand-50 text-brand-700 hover:bg-brand-100"
                 }`}
               >
                 {nomeCategoria}

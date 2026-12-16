@@ -30,6 +30,8 @@ export const FIGURINHAS: Record<"Ícones" | "Mascotes" | "Membros", GifDef[]> = 
     { id: "marcelo", label: "Marcelo", src: "/stickers/marcelo.webp" },
     { id: "markgrant", label: "Mark Grant", src: "/stickers/markgrant.webp" },
     { id: "sofia", label: "Sofia", src: "/stickers/sofia.webp" },
+    { id: "caveirudo", label: "Caveirudo", src: "/stickers/caveirudo.gif" },
+    { id: "camaleaodezoio", label: "Camaleão de Zóio", src: "/stickers/camaleaodezoio.gif" },
   ],
   "Membros": [
     { id: "soberba", label: "Soberba", src: "/stickers/soberba.webp" },
