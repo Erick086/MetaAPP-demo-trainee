@@ -32,7 +32,7 @@ export function MetaPostContent() {
     setComentarios((atuais) => atuais.filter((comment) => comment.post_id !== postId));
   }
 
-  async function comentar(postId: string, content: string) {
+  async function comentar(postId: string, content: string, gifId?: string | null) {
     const novo: Comment = {
       id: crypto.randomUUID(),
       post_id: postId,
@@ -40,6 +40,7 @@ export function MetaPostContent() {
       author_name: usuarioAtual.name,
       content,
       created_at: new Date().toISOString(),
+      gif_id: gifId ?? null,
     };
     setComentarios((atuais) => [...atuais, novo]);
   }

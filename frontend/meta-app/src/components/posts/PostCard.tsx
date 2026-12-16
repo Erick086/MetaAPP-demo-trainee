@@ -42,7 +42,7 @@ type PostCardProps = {
   isAdmin: boolean;
   onDelete: (postId: string) => Promise<void>;
   comments: Comment[];
-  onAddComment: (postId: string, content: string) => Promise<void>;
+  onAddComment: (postId: string, content: string, gifId?: string | null) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
   onReact: (postld: string, reaction: ReactionType | null) => Promise<void>;
 };
@@ -79,7 +79,7 @@ export function PostCard({
   }
 
   return (
-    <Card>
+    <Card className="relative overflow-visible">
       <div className="flex items-center gap-3">
         <Avatar initials={iniciais(post.author_name)} />
         <div className="min-w-0 flex-1">
@@ -149,7 +149,7 @@ export function PostCard({
             comments={comments}
             currentUserId={currentUserId}
             isAdmin={isAdmin}
-            onAdd={(content) => onAddComment(post.id, content)}
+            onAdd={(content, gifld) => onAddComment(post.id, content, gifld)}
             onDelete={onDeleteComment}
           />
         </div>
