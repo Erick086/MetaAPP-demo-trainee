@@ -79,7 +79,7 @@ export function PostCard({
   }
 
   return (
-    <Card>
+    <Card className="relative overflow-visible">
       <div className="flex items-center gap-3">
         <Avatar initials={iniciais(post.author_name)} />
         <div className="min-w-0 flex-1">

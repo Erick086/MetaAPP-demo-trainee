@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GIFS } from "@/lib/gifs";
-import GifImage from "@/components/posts/GifImage";
+import { FIGURINHAS } from "@/lib/gifs";
 import { Sticker } from "lucide-react";
+import { createPortal } from "react-dom";
 
 type GifPickerProps = {
   /** Chamada quando o usuário escolhe uma figurinha (recebe o id). */
@@ -19,14 +19,26 @@ export default function GifPicker({
   disabled = false,
 }: GifPickerProps) {
   const [aberto, setAberto] = useState(false);
+  const [categoria, setCategoria] = useState<keyof typeof FIGURINHAS>("Ícones");
   const containerRef = useRef<HTMLDivElement>(null);
+  const botaoRef = useRef<HTMLButtonElement>(null);
+  const bandejaRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{
+    top?: number;
+    bottom?: number;
+    right: number;
+    maxH: number;
+  } | null>(null);
+
 
   // Fecha a bandeja ao clicar fora ou apertar Esc.
   useEffect(() => {
     if (!aberto) return;
 
     function fecharSeFora(e: MouseEvent) {
-      if (!containerRef.current?.contains(e.target as Node)) setAberto(false);
+      const alvo = e.target as Node;
+      if (containerRef.current?.contains(alvo) || bandejaRef.current?.contains(alvo)) return;
+      setAberto(false);
     }
     function fecharComEsc(e: KeyboardEvent) {
       if (e.key === "Escape") setAberto(false);
@@ -39,6 +51,30 @@ export default function GifPicker({
       document.removeEventListener("keydown", fecharComEsc);
     };
   }, [aberto]);
+    
+  function calcularPosicao() {
+    const r = botaoRef.current?.getBoundingClientRect();
+    if (!r) return;
+    const abaixo = window.innerHeight - r.bottom - 16;
+    const acima = r.top - 16;
+    const abrirAbaixo = abaixo >= 260 || abaixo >= acima;
+    setPos({
+      right: window.innerWidth - r.right,
+      top: abrirAbaixo ? r.bottom + 8 : undefined,
+      bottom: abrirAbaixo ? undefined : window.innerHeight - r.top + 8,
+      maxH: Math.min(200, abrirAbaixo ? abaixo : acima),
+    });
+  }
+
+  useEffect(() => {
+    if (!aberto) return;
+    window.addEventListener("scroll", calcularPosicao, true);
+    window.addEventListener("resize", calcularPosicao);
+    return () => {
+      window.removeEventListener("scroll", calcularPosicao, true);
+      window.removeEventListener("resize", calcularPosicao);
+    };
+  }, [aberto]);
 
   function escolher(id: string) {
     onSelect(id);
@@ -48,8 +84,9 @@ export default function GifPicker({
   return (
     <div ref={containerRef} className="relative">
       <button
+        ref={botaoRef}
         type="button"
-        onClick={() => setAberto((v) => !v)}
+        onClick={() => {calcularPosicao(); setAberto((v) => !v); }}
         disabled={disabled}
         aria-haspopup="true"
         aria-expanded={aberto}
@@ -58,28 +95,56 @@ export default function GifPicker({
         <Sticker className="h-5 w-5" />
       </button>
 
-      {aberto && (
+      {aberto && pos && createPortal(
         <div
+          ref={bandejaRef}
           role="group"
           aria-label="Escolher GIF"
-          className= "absolute top-full right-0 z-20 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+          style={{ position: "fixed", top: pos.top, bottom: pos.bottom, right: pos.right, maxHeight: pos.maxH }}
+          className="z-50 flex w-72 flex-col rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+
         >
-          {GIFS.map((gif) => (
-            <button
-              key={gif.id}
-              type="button"
-              onClick={() => escolher(gif.id)}
-              title={gif.label}
-              aria-label={gif.label}
-              aria-pressed={selectedId === gif.id}
-              className={`rounded-lg p-1 transition hover:bg-slate-100 ${
-                selectedId === gif.id ? "bg-blue-50 ring-2 ring-blue-400" : ""
-              }`}
-            >
-              <GifImage gifId={gif.id} className="h-14 w-full" />
-            </button>
-          ))}
-        </div>
+          <div className="mb-2 flex shrink-0 gap-1">
+            {(Object.keys(FIGURINHAS) as (keyof typeof FIGURINHAS)[]).map((nomeCategoria) => (
+              <button
+                key={nomeCategoria}
+                type="button"
+                onClick={() => setCategoria(nomeCategoria)}
+                className={`flex-1 rounded-lg px-2 py-1 text-xs font-medium ${
+                  categoria === nomeCategoria
+                    ? "bg-blue-600 text-white"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {nomeCategoria}
+              </button>
+            ))}
+          </div>
+          <div className="grid min-h-0 flex-1 grid-cols-3 gap-2 overflow-y-auto pr-1">
+            {FIGURINHAS[categoria].map((gif) => (
+              <button
+                key={gif.id}
+                type="button"
+                onClick={() => escolher(gif.id)}
+                title={gif.label}
+                aria-label={gif.label}
+                aria-pressed={selectedId === gif.id}
+                className={`rounded-lg p-1 transition hover:bg-slate-100 ${
+                  selectedId === gif.id ? "bg-blue-50 ring-2 ring-blue-400" : ""
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={gif.src}
+                  alt={gif.label}
+                  loading="lazy"
+                  className="h-14 w-full object-contain"
+                />
+              </button>
+            ))}
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );
