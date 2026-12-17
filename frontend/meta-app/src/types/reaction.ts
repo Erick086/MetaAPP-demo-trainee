@@ -2,7 +2,7 @@ export type ReactionType = "like" | "clap" | "love" | "idea" | "curious" | "laug
 
 export type ReactionCounts = Record<ReactionType, number>;
 
-export const REACTIONS = [
+export const REACTIONS: { type: ReactionType; emoji: string; label: string }[] = [
     {type: "like", emoji: "\u{1F44D}", label: "Curtir"},
     {type: "clap", emoji: "\u{1F44F}", label: "Parabéns"},
     {type: "love", emoji: "\u{2764}\u{FE0F}", label: "Amei"},
