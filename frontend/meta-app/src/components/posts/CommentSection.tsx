@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { Trash2,X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { Comment } from "@/types/comment";
 import GifPicker from "@/components/posts/GifPicker";
 import GifImage from "@/components/posts/GifImage";
@@ -38,6 +39,7 @@ export function CommentSection({
   const inputId = useId();
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [paraExcluir, setParaExcluir] = useState<string | null>(null);
   const [excluindoId, setExcluindoId] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [gifEscolhido, setGifEscolhido] = useState<string | null>(null);
@@ -62,8 +64,6 @@ export function CommentSection({
   }
 
   async function handleDelete(commentId: string) {
-    if (!window.confirm("Excluir este comentário?")) return;
-
     setErro(null);
     setExcluindoId(commentId);
     try {
@@ -72,6 +72,7 @@ export function CommentSection({
       setErro(err instanceof Error ? err.message : "Não foi possível excluir.");
     } finally {
       setExcluindoId(null);
+      setParaExcluir(null);
     }
   }
 
@@ -152,7 +153,7 @@ export function CommentSection({
                   {podeExcluir && (
                     <button
                       type="button"
-                      onClick={() => handleDelete(comment.id)}
+                      onClick={() => setParaExcluir(comment.id)}
                       disabled={excluindoId === comment.id}
                       aria-label="Excluir comentário"
                       className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
@@ -175,6 +176,17 @@ export function CommentSection({
           })}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={paraExcluir !== null}
+        title="Excluir comentário?"
+        description="Essa ação não pode ser desfeita."
+        loading={excluindoId !== null}
+        onConfirm={() => {
+          if (paraExcluir) handleDelete(paraExcluir);
+        }}
+        onCancel={() => setParaExcluir(null)}
+      />
     </section>
   );
 }

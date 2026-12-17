@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { MessageCircle, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CommentSection } from "@/components/posts/CommentSection";
 import type { Comment } from "@/types/comment";
 import { cn } from "@/lib/cn";
@@ -57,17 +58,15 @@ export function PostCard({
   onDeleteComment,
   onReact,
 }: PostCardProps) {
+  const [confirmando, setConfirmando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  // Os comentários começam fechados e abrem no botão.
   const [comentariosAbertos, setComentariosAbertos] = useState(false);
   const comentariosId = useId();
 
   const meu = post.user_id === currentUserId;
 
   async function handleDelete() {
-    if (!window.confirm("Excluir esta publicação?")) return;
-
     setErro(null);
     setExcluindo(true);
     try {
@@ -75,6 +74,7 @@ export function PostCard({
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Não foi possível excluir.");
       setExcluindo(false);
+      setConfirmando(false);
     }
   }
 
@@ -91,7 +91,7 @@ export function PostCard({
         {meu && (
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={() => setConfirmando(true)}
             disabled={excluindo}
             aria-label="Excluir publicação"
             className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
@@ -107,12 +107,13 @@ export function PostCard({
         </p>
       )}
 
-      <p className="mt-4 whitespace-pre-wrap break-words text-sm text-slate-700">
-        {post.content}
-      </p>
+      {post.content && (
+        <p className="mt-4 whitespace-pre-wrap break-words text-sm text-slate-700">
+          {post.content}
+        </p>
+      )}
 
       {post.media_url && (
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={post.media_url}
           alt={`Foto publicada por ${post.author_name}`}
@@ -154,6 +155,15 @@ export function PostCard({
           />
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmando}
+        title="Excluir publicação?"
+        description="A publicação e os comentários dela vão sair do feed. Essa ação não pode ser desfeita."
+        loading={excluindo}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmando(false)}
+      />
     </Card>
   );
 }
