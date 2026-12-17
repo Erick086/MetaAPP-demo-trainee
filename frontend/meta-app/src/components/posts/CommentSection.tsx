@@ -46,6 +46,9 @@ export function CommentSection({
 
   const vazio = texto.trim().length === 0 && !gifEscolhido;
 
+  const alvo = comments.find((comment) => comment.id === paraExcluir);
+  const autorDeOutraPessoa = alvo && alvo.user_id !== currentUserId ? alvo.author_name : null;
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (vazio || enviando) return;
@@ -179,8 +182,12 @@ export function CommentSection({
 
       <ConfirmDialog
         open={paraExcluir !== null}
-        title="Excluir comentário?"
-        description="Essa ação não pode ser desfeita."
+        title={autorDeOutraPessoa ? `Excluir o comentário de ${autorDeOutraPessoa}?` : "Excluir comentário?"}
+        description={
+          autorDeOutraPessoa
+            ? "Você está excluindo como administrador. Essa ação não pode ser desfeita."
+            : "Essa ação não pode ser desfeita."
+        }
         loading={excluindoId !== null}
         onConfirm={() => {
           if (paraExcluir) handleDelete(paraExcluir);

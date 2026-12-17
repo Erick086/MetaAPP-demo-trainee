@@ -65,6 +65,7 @@ export function PostCard({
   const comentariosId = useId();
 
   const meu = post.user_id === currentUserId;
+  const podeExcluir = meu || isAdmin;
 
   async function handleDelete() {
     setErro(null);
@@ -88,7 +89,7 @@ export function PostCard({
             {formatarData(post.created_at)}
           </time>
         </div>
-        {meu && (
+        {podeExcluir && (
           <button
             type="button"
             onClick={() => setConfirmando(true)}
@@ -158,8 +159,12 @@ export function PostCard({
 
       <ConfirmDialog
         open={confirmando}
-        title="Excluir publicação?"
-        description="A publicação e os comentários dela vão sair do feed. Essa ação não pode ser desfeita."
+        title={meu ? "Excluir publicação?" : `Excluir a publicação de ${post.author_name}?`}
+        description={
+          meu
+            ? "A publicação e os comentários dela vão sair do feed. Essa ação não pode ser desfeita."
+            : "Você está excluindo como administrador. A publicação e os comentários dela vão sair do feed, e isso não pode ser desfeito."
+        }
         loading={excluindo}
         onConfirm={handleDelete}
         onCancel={() => setConfirmando(false)}
