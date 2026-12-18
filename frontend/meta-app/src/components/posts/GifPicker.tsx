@@ -26,7 +26,8 @@ export default function GifPicker({
   const [pos, setPos] = useState<{
     top?: number;
     bottom?: number;
-    right: number;
+    left: number;
+    width: number;
     maxH: number;
   } | null>(null);
 
@@ -58,8 +59,14 @@ export default function GifPicker({
     const abaixo = window.innerHeight - r.bottom - 16;
     const acima = r.top - 16;
     const abrirAbaixo = abaixo >= 260 || abaixo >= acima;
+    const largura = Math.min(288, window.innerWidth - 16);
+    const celular = window.innerWidth < 640;
+    const left = celular
+      ? (window.innerWidth - largura) / 2
+      : Math.min(Math.max(8, r.right - largura), window.innerWidth - largura - 8);
     setPos({
-      right: window.innerWidth - r.right,
+      left,
+      width: largura,
       top: abrirAbaixo ? r.bottom + 8 : undefined,
       bottom: abrirAbaixo ? undefined : window.innerHeight - r.top + 8,
       maxH: Math.min(200, abrirAbaixo ? abaixo : acima),
@@ -100,8 +107,8 @@ export default function GifPicker({
           ref={bandejaRef}
           role="group"
           aria-label="Escolher GIF"
-          style={{ position: "fixed", top: pos.top, bottom: pos.bottom, right: pos.right, maxHeight: pos.maxH }}
-          className="z-50 flex w-72 flex-col rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+          style={{ position: "fixed", top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width, maxHeight: pos.maxH }}
+          className="z-50 flex flex-col rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
 
         >
           <div className="mb-2 flex shrink-0 gap-1">
