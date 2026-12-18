@@ -7,9 +7,7 @@ import { validateImage } from "@/lib/validateImage";
 import type { PostDraft } from "@/types/post";
 
 type PostFormProps = {
-  /** Chamada ao publicar. Se lançar erro, a mensagem aparece no formulário. */
   onSubmit: (draft: PostDraft) => Promise<void>;
-  /** Limite de caracteres do texto (o documento não define; combinar com a equipe). */
   maxLength?: number;
 };
 
@@ -24,7 +22,6 @@ export function PostForm({ onSubmit, maxLength = 1000 }: PostFormProps) {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Cria o preview e libera a URL da memória ao trocar/remover a imagem ou desmontar.
   useEffect(() => {
     if (!image) {
       setPreviewUrl(null);
@@ -35,7 +32,7 @@ export function PostForm({ onSubmit, maxLength = 1000 }: PostFormProps) {
     return () => URL.revokeObjectURL(url);
   }, [image]);
 
-  const vazio = content.trim().length === 0 && !image;
+  const semImagem = image === null;
 
   function handleContentChange(event: ChangeEvent<HTMLTextAreaElement>) {
     setContent(event.target.value);
@@ -44,7 +41,6 @@ export function PostForm({ onSubmit, maxLength = 1000 }: PostFormProps) {
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    // Permite escolher o mesmo arquivo de novo depois de remover.
     event.target.value = "";
     if (!file) return;
 
@@ -65,7 +61,7 @@ export function PostForm({ onSubmit, maxLength = 1000 }: PostFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (vazio || enviando) return;
+    if (semImagem || enviando) return;
 
     setErro(null);
     setSucesso(false);
@@ -99,17 +95,21 @@ export function PostForm({ onSubmit, maxLength = 1000 }: PostFormProps) {
           value={content}
           onChange={handleContentChange}
           disabled={enviando}
-          placeholder="Compartilhe algo com a Meta…"
+          placeholder="Escreva uma legenda para a sua foto (opcional)…"
           className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
         />
-        <p className="mt-1.5 text-right text-xs text-slate-400">
-          {content.length}/{maxLength}
-        </p>
+        <div className="mt-1.5 flex items-start justify-between gap-3 text-xs">
+          <p className="text-slate-500">
+            {semImagem ? "Adicione uma imagem para publicar." : ""}
+          </p>
+          <p className="shrink-0 text-slate-400">
+            {content.length}/{maxLength}
+          </p>
+        </div>
       </div>
 
       {previewUrl && (
         <div className="relative overflow-hidden rounded-xl border border-slate-200">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
             alt="Pré-visualização da imagem selecionada"
@@ -170,7 +170,7 @@ export function PostForm({ onSubmit, maxLength = 1000 }: PostFormProps) {
           </button>
         </div>
 
-        <Button type="submit" size="md" disabled={vazio || enviando} className="ml-auto">
+        <Button type="submit" size="md" disabled={semImagem || enviando} className="ml-auto">
           {enviando ? "Publicando…" : "Publicar"}
         </Button>
       </div>

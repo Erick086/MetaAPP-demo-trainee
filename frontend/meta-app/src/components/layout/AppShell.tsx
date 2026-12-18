@@ -37,7 +37,7 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden">
+    <div className="flex min-h-screen w-full overflow-x-clip">
       {showSidebar ? (
         <Sidebar
           open={mobileSidebarOpen}

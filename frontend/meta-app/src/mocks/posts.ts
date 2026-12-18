@@ -6,7 +6,7 @@ export const postsMock: Post[] = [
         user_id: "3",
         author_name: "Lucas Cavalcanti",
         content: "Sábado chuvoso combina perfeitamente com terminar aquele livro que estava parado na estante há meses. Alguém tem indicação de leitura boa para o próximo?",
-        media_url: null,
+        media_url: "/mock/img5.jpeg",
         created_at: "2026-12-04T15:30:00Z"
     },
     {
@@ -22,7 +22,7 @@ export const postsMock: Post[] = [
         user_id: "5",
         author_name: "Larissa Farias",
         content: "Finalmente consegui organizar todas as tarefas do projeto desta semana e documentar cada etapa do fluxo de desenvolvimento para evitar gargalos na entrega. Quando a gente divide as demandas em blocos menores, revisa os critérios de aceite com calma e mantém a comunicação alinhada entre todo mundo, o resultado flui muito melhor e sem correria de última hora. Para quem quiser conferir a especificação completa, o documento técnico está publicado neste endereço: https://repositorio-interno.exemplo.com.br/projetos/arquitetura-frontend/documentacao/especificacoes-tecnicas-v2/componentes-de-interface-e-responsividade?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9_chave_extensa_sem_espacos_para_validar_quebra_de_linha_no_layout_1234567890abcdef",
-        media_url: null,
+        media_url: "/mock/img6.jpeg",
         created_at: "2026-12-01T21:10:00Z"
     },
     {
@@ -38,7 +38,7 @@ export const postsMock: Post[] = [
         user_id: "8",
         author_name: "Gabriel Pacheco",
         content: "Às vezes a gente passa correndo pelas mesmas praças e não repara nas transformações da estação! Hoje saí à pé bem cedo, comprei pão de queijo e café na padaria perto do ponto de ônibus, aproveitei a sombra das árvores e tirei várias fotos incríveis. Você também sente que é ótimo desacelerar e curtir a própria vizinhança com mais saúde? 🌳🚶‍♂️☀️☕📸✨",
-        media_url: null,
+        media_url: "/mock/img7.jpeg",
         created_at: "2026-12-02T11:20:00Z"
     },
     {
@@ -62,7 +62,7 @@ export const postsMock: Post[] = [
         user_id: "7",
         author_name: "Mariana Rezende",
         content: "Testei uma receita nova de pão caseiro hoje à tarde e a casa inteira ficou com cheiro de padaria. Às vezes o melhor programa é ficar na cozinha sem hora para acabar.",
-        media_url: null,
+        media_url: "/mock/img8.jpeg",
         created_at: "2026-12-06T19:40:00Z"
     }
 ];
@@ -71,4 +71,4 @@ export const postsMock: Post[] = [
  * Quem está "logado" enquanto o app usa dados fictícios.
  * Para testar como administrador, troque o role para "admin".
  */
-export const usuarioAtual = { id: "3", name: "Lucas Cavalcanti", role: "member" };
+export const usuarioAtual = { id: "3", name: "Lucas Cavalcanti", role: "admin" };
