@@ -71,3 +71,7 @@ from app.models.forms import (  # noqa: F401
     FormSubmission,
     FormAnswer,
 )
+
+# Módulo Meta Post (posts e comentários)
+from app.models.post import Post, Comment  # noqa: F401
+from app.models.post import Post, Comment, Reaction  # noqa: F401
