@@ -48,6 +48,7 @@ class Settings(BaseSettings):
         return (
             f"mysql+aiomysql://{user}:{password}"
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+            "?charset=utf8mb4"  # necessário para guardar emojis (reações)
         )
 
     # E-mail (SMTP) — usado só na redefinição de senha.

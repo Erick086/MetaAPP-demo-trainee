@@ -48,6 +48,8 @@ from app.models.project_tracking import (
 )
 from app.models.service import ProjetoServico, Servico
 from app.models.user import User
+from app.models.post import Comment, Post, Reaction
+from app.schemas.post import REACTION_EMOJIS
 
 SENHA_DEMO = "demo1234"
 DOMINIO = "demo.example.com"
@@ -437,6 +439,81 @@ async def popular() -> None:
         print(f"Banco mockado: {len(membros)} membros, {len(EMPRESAS)} leads, "
               f"{len(clientes)} clientes/projetos. Senha dos logins demo: {SENHA_DEMO}")
 
+async def popular_posts() -> None:
+    """Posts e comentários fictícios. Roda só se a tabela posts estiver vazia."""
+    async with banco.AsyncSessionLocal() as s:
+        if (await s.execute(select(func.count(Post.id)))).scalar():
+            print("A tabela posts já tem dados. Nada foi alterado.")
+            return
+
+        usuarios = (await s.execute(select(User).order_by(User.id))).scalars().all()
+        if not usuarios:
+            print("Sem usuários para criar posts. Rode o seed de membros primeiro.")
+            return
+
+        textos = [
+            "Bem-vindos ao Meta Post! Aqui a gente compartilha novidades do dia a dia.",
+            "Finalizamos a sprint com todas as entregas no prazo. Parabéns, time!",
+            "Alguém tem indicação de leitura boa sobre gestão de projetos?",
+            "Reunião de alinhamento amanhã às 10h. Confirmem presença.",
+            "Pausa para o café: qual foi o melhor momento da semana de vocês?",
+        ]
+        comentarios = [
+            "Concordo totalmente!",
+            "Ótima ideia, vou participar.",
+            "Obrigado por compartilhar.",
+        ]
+
+        for i, texto in enumerate(textos):
+            autor = usuarios[i % len(usuarios)]
+            post = Post(user_id=autor.id, content=texto, media_url=None)
+            s.add(post)
+            await s.flush()  # gera o post.id para usar nos comentários
+            for j, c in enumerate(comentarios):
+                outro = usuarios[(i + j + 1) % len(usuarios)]
+                s.add(Comment(post_id=post.id, user_id=outro.id, content=c))
+
+        await s.commit()
+        print(f"Posts fictícios: {len(textos)} posts e {len(textos) * len(comentarios)} comentários.")
+
+async def popular_posts() -> None:
+    """Posts, comentários e reações fictícios. Roda só se a tabela posts estiver vazia."""
+    async with banco.AsyncSessionLocal() as s:
+        if (await s.execute(select(func.count(Post.id)))).scalar():
+            print("A tabela posts já tem dados. Nada foi alterado.")
+            return
+
+        # Só usuários do seed de demonstração: nunca cria posts em nome de usuários reais.
+        usuarios = (await s.execute(
+            select(User).where(User.email.like(f"%@{DOMINIO}")).order_by(User.id)
+        )).scalars().all()
+        if not usuarios:
+            print("Sem usuários de demonstração para criar posts.")
+            return
+
+        legendas = [
+            "Bem-vindos ao Meta Post! Aqui a gente compartilha novidades do dia a dia.",
+            "Finalizamos a sprint com todas as entregas no prazo. Parabéns, time!",
+            "Reunião de alinhamento amanhã às 10h. Confirmem presença.",
+            "",  # post só com foto
+        ]
+        comentarios = [("Concordo totalmente!", None), ("", "aurora"), ("Obrigado por compartilhar.", None)]
+        tipos = list(REACTION_EMOJIS)
+
+        for i, legenda in enumerate(legendas):
+            autor = usuarios[i % len(usuarios)]
+            post = Post(user_id=autor.id, content=legenda, media_url=None)
+            s.add(post)
+            await s.flush()  # gera o post.id
+            for j, (texto, gif) in enumerate(comentarios):
+                outro = usuarios[(i + j + 1) % len(usuarios)]
+                s.add(Comment(post_id=post.id, user_id=outro.id, content=texto, gif_id=gif))
+            for j, u in enumerate(usuarios):  # uma reação de cada usuário, tipos variados
+                s.add(Reaction(post_id=post.id, user_id=u.id, emoji=REACTION_EMOJIS[tipos[(i + j) % len(tipos)]]))
+
+        await s.commit()
+        print(f"Posts fictícios: {len(legendas)} posts, {len(legendas) * len(comentarios)} comentários "
+              f"e {len(legendas) * len(usuarios)} reações.")
 
 async def main() -> None:
     from scripts.seed_forms import (
@@ -448,6 +525,7 @@ async def main() -> None:
             for dados in (PAPE_DATA, AVALIACAO_360_DATA, ACOMP_CONSULTORES_DATA):
                 await seed_template(s, dados)
         await popular()
+        await popular_posts()
     finally:
         await banco.engine.dispose()
 
