@@ -23,6 +23,8 @@ class PostRead(BaseModel):
     author_name: str
     content: str
     media_url: str | None
+    media_width: int | None = None
+    media_height: int | None = None
     created_at: datetime
     reactions: dict[str, int]          # contagem por tipo, sempre com os 8 tipos
     my_reaction: ReactionKey | None    # reação do usuário logado
