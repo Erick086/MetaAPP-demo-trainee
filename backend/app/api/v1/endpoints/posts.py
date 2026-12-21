@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_user
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.imagens import medir_imagem
 from app.core.security import create_media_token, decode_token
 from app.models.post import Comment, Post, Reaction
 from app.models.user import User
@@ -157,6 +158,8 @@ async def _posts_out(db: AsyncSession, posts: list[Post], usuario: User) -> list
             author_name=p.author.full_name,
             content=p.content,
             media_url=f"/posts/media/{p.media_url}?token={token}" if p.media_url else None,
+            media_width=p.media_width,
+            media_height=p.media_height,
             created_at=p.created_at,
             reactions=contagens[p.id],
             my_reaction=minhas.get(p.id),
@@ -192,8 +195,15 @@ async def criar_post(
     db: AsyncSession = Depends(get_db),
 ):
     nome = await salvar_imagem(image)
+    largura, altura = medir_imagem(DIRETORIO / nome)
     try:
-        post = Post(user_id=usuario.id, content=content.strip(), media_url=nome)
+        post = Post(
+            user_id=usuario.id,
+            content=content.strip(),
+            media_url=nome,
+            media_width=largura,
+            media_height=altura,
+        )
         db.add(post)
         await db.flush()
         post = await _carregar_post(db, post.id)

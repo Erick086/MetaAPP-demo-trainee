@@ -20,13 +20,18 @@ Logins criados (senha de todos: demo1234):
 """
 import asyncio
 import random
+import shutil
+import uuid
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import func, inspect, select, text
 
 import app.core.database as banco
 import app.models  # noqa: F401  (registra todas as tabelas no Base.metadata)
+from app.core.config import settings
+from app.core.imagens import medir_imagem
 from app.core.security import get_password_hash
 from app.models.auth import PasswordResetToken  # noqa: F401
 from app.models.commercial import (
@@ -53,6 +58,7 @@ from app.schemas.post import REACTION_EMOJIS
 
 SENHA_DEMO = "demo1234"
 DOMINIO = "demo.example.com"
+FOTOS_SEED = Path(__file__).resolve().parent / "seed_fotos"
 HOJE = date.today()
 rnd = random.Random(2003)
 
@@ -141,9 +147,17 @@ def _dias_atras(minimo: int, maximo: int) -> date:
     return HOJE - timedelta(days=rnd.randint(minimo, maximo))
 
 
+def _colunas_de_foto(conn) -> None:
+    existentes = {coluna["name"] for coluna in inspect(conn).get_columns("posts")}
+    for coluna in ("media_width", "media_height"):
+        if coluna not in existentes:
+            conn.execute(text(f"ALTER TABLE posts ADD COLUMN {coluna} INTEGER NULL"))
+
+
 async def criar_tabelas() -> None:
     async with banco.engine.begin() as conn:
         await conn.run_sync(banco.Base.metadata.create_all)
+        await conn.run_sync(_colunas_de_foto)
 
 
 async def popular() -> None:
@@ -492,17 +506,30 @@ async def popular_posts() -> None:
             return
 
         legendas = [
-            "Bem-vindos ao Meta Post! Aqui a gente compartilha novidades do dia a dia.",
-            "Finalizamos a sprint com todas as entregas no prazo. Parabéns, time!",
-            "Reunião de alinhamento amanhã às 10h. Confirmem presença.",
-            "",  # post só com foto
+            ("Bem-vindos ao Meta Post! Aqui a gente compartilha novidades do dia a dia.", "boas-vindas.jpg"),
+            ("Finalizamos a sprint com todas as entregas no prazo. Parabéns, time!", "sprint.jpg"),
+            ("Reunião de alinhamento amanhã às 10h. Confirmem presença.", "reuniao.jpg"),
+            ("", "lago.jpg"),
         ]
         comentarios = [("Concordo totalmente!", None), ("", "aurora"), ("Obrigado por compartilhar.", None)]
         tipos = list(REACTION_EMOJIS)
+        pasta = settings.UPLOAD_PATH / "posts"
+        pasta.mkdir(parents=True, exist_ok=True)
 
-        for i, legenda in enumerate(legendas):
+        for i, (legenda, foto) in enumerate(legendas):
             autor = usuarios[i % len(usuarios)]
-            post = Post(user_id=autor.id, content=legenda, media_url=None)
+            nome, largura, altura = None, None, None
+            if (FOTOS_SEED / foto).is_file():
+                nome = f"{uuid.uuid4().hex}.jpg"
+                shutil.copyfile(FOTOS_SEED / foto, pasta / nome)
+                largura, altura = medir_imagem(pasta / nome)
+            post = Post(
+                user_id=autor.id,
+                content=legenda,
+                media_url=nome,
+                media_width=largura,
+                media_height=altura,
+            )
             s.add(post)
             await s.flush()  # gera o post.id
             for j, (texto, gif) in enumerate(comentarios):
@@ -515,6 +542,17 @@ async def popular_posts() -> None:
         print(f"Posts fictícios: {len(legendas)} posts, {len(legendas) * len(comentarios)} comentários "
               f"e {len(legendas) * len(usuarios)} reações.")
 
+async def medir_fotos_antigas() -> None:
+    pasta = settings.UPLOAD_PATH / "posts"
+    async with banco.AsyncSessionLocal() as s:
+        posts = (await s.execute(
+            select(Post).where(Post.media_url.is_not(None), Post.media_width.is_(None))
+        )).scalars().all()
+        for post in posts:
+            post.media_width, post.media_height = medir_imagem(pasta / post.media_url)
+        await s.commit()
+
+
 async def main() -> None:
     from scripts.seed_forms import (
         ACOMP_CONSULTORES_DATA, AVALIACAO_360_DATA, PAPE_DATA, seed_template,
@@ -526,6 +564,7 @@ async def main() -> None:
                 await seed_template(s, dados)
         await popular()
         await popular_posts()
+        await medir_fotos_antigas()
     finally:
         await banco.engine.dispose()
 

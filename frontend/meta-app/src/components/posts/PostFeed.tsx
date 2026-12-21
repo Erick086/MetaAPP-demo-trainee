@@ -10,7 +10,6 @@ type PostFeedProps = {
   posts: Post[];
   comments: Comment[];
   currentUserId: string;
-  isAdmin: boolean;
   onDelete: (postId: string) => Promise<void>;
   onAddComment: (postId: string, content: string, gifId?: string | null) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
@@ -21,7 +20,6 @@ export function PostFeed({
   posts,
   comments,
   currentUserId,
-  isAdmin,
   onDelete,
   onAddComment,
   onDeleteComment,
@@ -49,7 +47,6 @@ export function PostFeed({
           key={post.id}
           post={post}
           currentUserId={currentUserId}
-          isAdmin={isAdmin}
           onDelete={onDelete}
           comments={comments.filter((comment) => comment.post_id === post.id)}
           onAddComment={onAddComment}

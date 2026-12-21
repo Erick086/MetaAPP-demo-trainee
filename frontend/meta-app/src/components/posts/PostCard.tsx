@@ -10,7 +10,7 @@ import type { Comment } from "@/types/comment";
 import { cn } from "@/lib/cn";
 import type { Post } from "@/types/post";
 import ReactionBar from "@/components/posts/ReactionBar";
-import { EMPTY_COUNTS, type ReactionType } from "@/types/reaction"
+import type { ReactionType } from "@/types/reaction";
 
 function iniciais(nome: string): string {
   const partes = nome.trim().split(" ").filter((parte) => parte !== "");
@@ -31,6 +31,16 @@ function formatarData(iso: string): string {
   });
 }
 
+const PROPORCAO_MINIMA = 4 / 5;
+const PROPORCAO_MAXIMA = 1.91;
+const PROPORCAO_PADRAO = 4 / 3;
+const ALTURA_MAXIMA = 560;
+
+function proporcaoDaFoto(largura: number | null, altura: number | null): number {
+  if (!largura || !altura) return PROPORCAO_PADRAO;
+  return Math.min(Math.max(largura / altura, PROPORCAO_MINIMA), PROPORCAO_MAXIMA);
+}
+
 function textoComentarios(total: number): string {
   if (total === 0) return "Comentar";
   if (total === 1) return "1 comentário";
@@ -40,18 +50,16 @@ function textoComentarios(total: number): string {
 type PostCardProps = {
   post: Post;
   currentUserId: string;
-  isAdmin: boolean;
   onDelete: (postId: string) => Promise<void>;
   comments: Comment[];
   onAddComment: (postId: string, content: string, gifId?: string | null) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
-  onReact: (postld: string, reaction: ReactionType | null) => Promise<void>;
+  onReact: (postId: string, reaction: ReactionType | null) => Promise<void>;
 };
 
 export function PostCard({
   post,
   currentUserId,
-  isAdmin,
   onDelete,
   comments,
   onAddComment,
@@ -62,10 +70,15 @@ export function PostCard({
   const [excluindo, setExcluindo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [comentariosAbertos, setComentariosAbertos] = useState(false);
+  const [tamanhoReal, setTamanhoReal] = useState<{ largura: number; altura: number } | null>(null);
   const comentariosId = useId();
 
   const meu = post.user_id === currentUserId;
-  const podeExcluir = meu || isAdmin;
+  const podeExcluir = post.can_delete;
+  const larguraDaFoto = tamanhoReal?.largura ?? post.media_width;
+  const alturaDaFoto = tamanhoReal?.altura ?? post.media_height;
+  const proporcao = proporcaoDaFoto(larguraDaFoto, alturaDaFoto);
+  const larguraMaxima = Math.min(larguraDaFoto ?? Number.POSITIVE_INFINITY, ALTURA_MAXIMA * proporcao);
 
   async function handleDelete() {
     setErro(null);
@@ -115,21 +128,32 @@ export function PostCard({
       )}
 
       {post.media_url && (
-        <img
-          src={post.media_url}
-          alt={`Foto publicada por ${post.author_name}`}
-          loading="lazy"
-          className="mt-4 max-h-96 w-full rounded-xl object-cover"
-        />
+        <div
+          className="relative mx-auto mt-4 w-full overflow-hidden rounded-xl bg-slate-100"
+          style={{ aspectRatio: proporcao, maxWidth: larguraMaxima }}
+        >
+          <img
+            src={post.media_url}
+            alt={`Foto publicada por ${post.author_name}`}
+            loading="lazy"
+            onLoad={(event) =>
+              setTamanhoReal({
+                largura: event.currentTarget.naturalWidth,
+                altura: event.currentTarget.naturalHeight,
+              })
+            }
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
       )}
 
       <div className="mt-4 border-t border-slate-100 pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
         <ReactionBar
-          counts={EMPTY_COUNTS}
-          myReaction={null}
-          onReact={(r) => onReact(post.id,r)}
-         />
+          counts={post.reactions}
+          myReaction={post.my_reaction}
+          onReact={(reaction) => onReact(post.id, reaction)}
+        />
 
         <button
           type="button"
@@ -150,8 +174,7 @@ export function PostCard({
           <CommentSection
             comments={comments}
             currentUserId={currentUserId}
-            isAdmin={isAdmin}
-            onAdd={(content, gifld) => onAddComment(post.id, content, gifld)}
+            onAdd={(content, gifId) => onAddComment(post.id, content, gifId)}
             onDelete={onDeleteComment}
           />
         </div>

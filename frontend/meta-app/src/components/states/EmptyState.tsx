@@ -5,9 +5,9 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, description }: EmptyStateProps) {
   return (
-    <div>
-      <h2>{title}</h2>
-      <p>{description}</p>
+    <div className="py-6">
+      <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+      <p className="mt-1.5 text-sm text-slate-500">{description}</p>
     </div>
   );
 }
