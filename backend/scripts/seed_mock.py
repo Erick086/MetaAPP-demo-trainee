@@ -20,13 +20,17 @@ Logins criados (senha de todos: demo1234):
 """
 import asyncio
 import random
+import shutil
+import uuid
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from sqlalchemy import func, select
 
 import app.core.database as banco
 import app.models  # noqa: F401  (registra todas as tabelas no Base.metadata)
+from app.core.config import settings
 from app.core.security import get_password_hash
 from app.models.auth import PasswordResetToken  # noqa: F401
 from app.models.commercial import (
@@ -53,6 +57,7 @@ from app.schemas.post import REACTION_EMOJIS
 
 SENHA_DEMO = "demo1234"
 DOMINIO = "demo.example.com"
+FOTOS_SEED = Path(__file__).resolve().parent / "seed_fotos"
 HOJE = date.today()
 rnd = random.Random(2003)
 
@@ -492,17 +497,23 @@ async def popular_posts() -> None:
             return
 
         legendas = [
-            "Bem-vindos ao Meta Post! Aqui a gente compartilha novidades do dia a dia.",
-            "Finalizamos a sprint com todas as entregas no prazo. Parabéns, time!",
-            "Reunião de alinhamento amanhã às 10h. Confirmem presença.",
-            "",  # post só com foto
+            ("Bem-vindos ao Meta Post! Aqui a gente compartilha novidades do dia a dia.", "boas-vindas.jpg"),
+            ("Finalizamos a sprint com todas as entregas no prazo. Parabéns, time!", "sprint.jpg"),
+            ("Reunião de alinhamento amanhã às 10h. Confirmem presença.", "reuniao.jpg"),
+            ("", "lago.jpg"),
         ]
         comentarios = [("Concordo totalmente!", None), ("", "aurora"), ("Obrigado por compartilhar.", None)]
         tipos = list(REACTION_EMOJIS)
+        pasta = settings.UPLOAD_PATH / "posts"
+        pasta.mkdir(parents=True, exist_ok=True)
 
-        for i, legenda in enumerate(legendas):
+        for i, (legenda, foto) in enumerate(legendas):
             autor = usuarios[i % len(usuarios)]
-            post = Post(user_id=autor.id, content=legenda, media_url=None)
+            nome = None
+            if (FOTOS_SEED / foto).is_file():
+                nome = f"{uuid.uuid4().hex}.jpg"
+                shutil.copyfile(FOTOS_SEED / foto, pasta / nome)
+            post = Post(user_id=autor.id, content=legenda, media_url=nome)
             s.add(post)
             await s.flush()  # gera o post.id
             for j, (texto, gif) in enumerate(comentarios):
