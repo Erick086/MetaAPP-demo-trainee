@@ -3398,6 +3398,10 @@ export interface components {
             content: string;
             /** Media Url */
             media_url: string | null;
+            /** Media Width */
+            media_width?: number | null;
+            /** Media Height */
+            media_height?: number | null;
             /**
              * Created At
              * Format: date-time

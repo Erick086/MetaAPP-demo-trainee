@@ -45,6 +45,8 @@ function paraPost(post: PostApi): Post {
     author_name: post.author_name,
     content: post.content,
     media_url: post.media_url ? apiUrl(post.media_url) : null,
+    media_width: post.media_width ?? null,
+    media_height: post.media_height ?? null,
     created_at: emUtc(post.created_at),
     reactions: contagens(post.reactions),
     my_reaction: post.my_reaction,

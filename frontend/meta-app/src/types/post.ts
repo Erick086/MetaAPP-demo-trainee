@@ -11,6 +11,8 @@ export type Post = {
     author_name: string;
     content: string;
     media_url: string | null;
+    media_width: number | null;
+    media_height: number | null;
     created_at: string;
     reactions: ReactionCounts;
     my_reaction: ReactionType | null;
