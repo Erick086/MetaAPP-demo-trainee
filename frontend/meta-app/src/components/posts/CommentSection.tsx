@@ -11,7 +11,6 @@ import GifImage from "@/components/posts/GifImage";
 type CommentSectionProps = {
   comments: Comment[];
   currentUserId: string;
-  isAdmin?: boolean;
   onAdd: (content: string, gifId?: string | null) => Promise<void>;
   onDelete: (commentId: string) => Promise<void>;
   maxLength?: number;
@@ -31,7 +30,6 @@ function formatarData(iso: string) {
 export function CommentSection({
   comments,
   currentUserId,
-  isAdmin = false,
   onAdd,
   onDelete,
   maxLength = 500,
@@ -134,7 +132,7 @@ export function CommentSection({
       ) : (
         <ul className="space-y-3">
           {comments.map((comment) => {
-            const podeExcluir = comment.user_id === currentUserId || isAdmin;
+            const podeExcluir = comment.can_delete;
             return (
               <li
                 key={comment.id}

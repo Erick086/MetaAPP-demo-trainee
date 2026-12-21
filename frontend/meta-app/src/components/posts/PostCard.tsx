@@ -10,7 +10,7 @@ import type { Comment } from "@/types/comment";
 import { cn } from "@/lib/cn";
 import type { Post } from "@/types/post";
 import ReactionBar from "@/components/posts/ReactionBar";
-import { EMPTY_COUNTS, type ReactionType } from "@/types/reaction"
+import type { ReactionType } from "@/types/reaction";
 
 function iniciais(nome: string): string {
   const partes = nome.trim().split(" ").filter((parte) => parte !== "");
@@ -40,18 +40,16 @@ function textoComentarios(total: number): string {
 type PostCardProps = {
   post: Post;
   currentUserId: string;
-  isAdmin: boolean;
   onDelete: (postId: string) => Promise<void>;
   comments: Comment[];
   onAddComment: (postId: string, content: string, gifId?: string | null) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
-  onReact: (postld: string, reaction: ReactionType | null) => Promise<void>;
+  onReact: (postId: string, reaction: ReactionType | null) => Promise<void>;
 };
 
 export function PostCard({
   post,
   currentUserId,
-  isAdmin,
   onDelete,
   comments,
   onAddComment,
@@ -65,7 +63,7 @@ export function PostCard({
   const comentariosId = useId();
 
   const meu = post.user_id === currentUserId;
-  const podeExcluir = meu || isAdmin;
+  const podeExcluir = post.can_delete;
 
   async function handleDelete() {
     setErro(null);
@@ -126,10 +124,10 @@ export function PostCard({
       <div className="mt-4 border-t border-slate-100 pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
         <ReactionBar
-          counts={EMPTY_COUNTS}
-          myReaction={null}
-          onReact={(r) => onReact(post.id,r)}
-         />
+          counts={post.reactions}
+          myReaction={post.my_reaction}
+          onReact={(reaction) => onReact(post.id, reaction)}
+        />
 
         <button
           type="button"
@@ -150,8 +148,7 @@ export function PostCard({
           <CommentSection
             comments={comments}
             currentUserId={currentUserId}
-            isAdmin={isAdmin}
-            onAdd={(content, gifld) => onAddComment(post.id, content, gifld)}
+            onAdd={(content, gifId) => onAddComment(post.id, content, gifId)}
             onDelete={onDeleteComment}
           />
         </div>
