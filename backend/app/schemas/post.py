@@ -36,12 +36,21 @@ class PostUpdate(BaseModel):
 
 class CommentCreate(BaseModel):
     content: str = Field(default="", max_length=500)
-    gif_id: str | None = Field(default=None, pattern=r"^[a-z0-9_-]{1,40}$")
+    gif_id: str | None = Field(default=None, max_length=1024)
 
     @model_validator(mode="after")
     def _texto_ou_figurinha(self):
         if not self.content.strip() and self.gif_id is None:
             raise ValueError("O comentário precisa de texto ou de uma figurinha.")
+        if self.gif_id and not (
+            len(self.gif_id) <= 40
+            and self.gif_id.replace("-", "").replace("_", "").isalnum()
+            or self.gif_id.startswith("http://")
+            or self.gif_id.startswith("https://")
+            or self.gif_id.startswith("/api/")
+            or self.gif_id.startswith("/stickers/")
+        ):
+            raise ValueError("Figurinha inválida.")
         return self
 
 
