@@ -19,6 +19,8 @@ const API_BASE =
  * Authorization (nesses casos o token vai na própria URL).
  */
 export function apiUrl(path: string): string {
+  if (!path) return path;
+  if (path.startsWith("http") || path.startsWith("blob:") || path.startsWith("data:")) return path;
   return `${API_BASE}${path}`;
 }
 
@@ -123,7 +125,7 @@ export async function apiFetch<T = unknown>(
     headers["Authorization"] = `Bearer ${accessToken}`;
   }
 
-  let response = await fetch(url, { ...options, headers });
+  let response = await fetch(url, { ...options, headers, cache: "no-store" });
 
   // ── Auto-refresh em 401 ───────────────────────────────────────────────────
   if (response.status === 401 && !AUTH_ENDPOINTS.has(path)) {

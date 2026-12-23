@@ -29,7 +29,7 @@ class Comment(Base):
     post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     content: Mapped[str] = mapped_column(String(500), nullable=False, default="")
-    gif_id: Mapped[str | None] = mapped_column(String(40))
+    gif_id: Mapped[str | None] = mapped_column(String(1024))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     author = relationship("User", lazy="joined")

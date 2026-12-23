@@ -75,3 +75,6 @@ from app.models.forms import (  # noqa: F401
 # Módulo Meta Post (posts e comentários)
 from app.models.post import Post, Comment  # noqa: F401
 from app.models.post import Post, Comment, Reaction  # noqa: F401
+
+# Coleções pessoais de figurinhas do Meta Post
+from app.models.sticker import UserSticker  # noqa: F401
