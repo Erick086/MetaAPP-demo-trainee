@@ -10,7 +10,6 @@ export type GifDef = {
 // Dica: renomeie os arquivos para nomes simples (minúsculas, sem acento nem espaço).
 export const FIGURINHAS: Record<"Ícones" | "Mascotes" | "Membros", GifDef[]> = {
   "Ícones": [
-    { id: "antiinovacao", label: "Anti Inovação", src: "/stickers/antiinovacao.webp" },
     { id: "metastyle1", label: "Meta Style 1", src: "/stickers/metastyle1.webp" },
     { id: "metastyleblack", label: "Meta Style Black", src: "/stickers/metastyleblack.webp" },
     { id: "metastylefine2", label: "Meta Style Fine 2", src: "/stickers/metastylefine2.webp" },
@@ -32,11 +31,14 @@ export const FIGURINHAS: Record<"Ícones" | "Mascotes" | "Membros", GifDef[]> = 
     { id: "sofia", label: "Sofia", src: "/stickers/sofia.webp" },
     { id: "caveirudo", label: "Caveirudo", src: "/stickers/caveirudo.gif" },
     { id: "camaleaodezoio", label: "Camaleão de Zóio", src: "/stickers/camaleaodezoio.gif" },
+    { id: "ratto", label: "Ratto", src: "/stickers/ratto.webp" },
+    { id: "will", label: "Will", src: "/stickers/will.webp" },
+    { id: "presidencia", label: "Presidência", src: "/stickers/presidencia.webp" },
+    { id: "bill", label: "Bill", src: "/stickers/bill.webp" },
   ],
   "Membros": [
     { id: "soberba", label: "Soberba", src: "/stickers/soberba.webp" },
     { id: "luponsalvadora", label: "Lupon Salvadora", src: "/stickers/luponsalvadora.webp" },
-    { id: "lwnamira", label: "Lwnamira", src: "/stickers/lwnamira.webp" },
     { id: "tenhodinheiros", label: "Tenho Dinheiros", src: "/stickers/tenhodinheiros.webp" },
     { id: "sempaciencia", label: "Sem Paciência", src: "/stickers/sempaciencia.webp" },
   ],
